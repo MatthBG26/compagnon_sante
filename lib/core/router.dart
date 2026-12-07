@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/chatbot/chatbot_screen.dart';
@@ -15,25 +15,25 @@ final appRouter = GoRouter(
         StatefulShellBranch(routes: [
           GoRoute(
             path: '/dashboard',
-            builder: (_, __) => const DashboardScreen(),
+            builder: (_, _) => const DashboardScreen(),
           ),
         ]),
         StatefulShellBranch(routes: [
           GoRoute(
             path: '/measurements',
-            builder: (_, __) => const MeasurementsScreen(),
+            builder: (_, _) => const MeasurementsScreen(),
           ),
         ]),
         StatefulShellBranch(routes: [
           GoRoute(
             path: '/reminders',
-            builder: (_, __) => const RemindersScreen(),
+            builder: (_, _) => const RemindersScreen(),
           ),
         ]),
         StatefulShellBranch(routes: [
           GoRoute(
             path: '/chatbot',
-            builder: (_, __) => const ChatbotScreen(),
+            builder: (_, _) => const ChatbotScreen(),
           ),
         ]),
       ],
