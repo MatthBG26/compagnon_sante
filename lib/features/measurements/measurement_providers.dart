@@ -8,3 +8,11 @@ final measurementsProvider =
     StreamProvider.family<List<Measurement>, MeasurementType>((ref, type) {
   return ref.watch(healthRepositoryProvider).watchByType(type);
 });
+
+/// Dernière mesure de chaque type (null si aucune).
+final latestMeasurementProvider =
+    Provider.family<Measurement?, MeasurementType>((ref, type) {
+  final list = ref.watch(measurementsProvider(type)).value;
+  if (list == null || list.isEmpty) return null;
+  return list.first; // déjà trié par date décroissante
+});
