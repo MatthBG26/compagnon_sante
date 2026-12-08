@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/repositories/profile_repository.dart';
 import '../../domain/models/measurement_type.dart';
+import '../../domain/services/alert_service.dart';
 import '../../domain/services/bmi_calculator.dart';
 import '../measurements/measurement_providers.dart';
 import '../profile/profile_screen.dart';
@@ -30,9 +31,8 @@ class DashboardScreen extends ConsumerWidget {
           IconButton(
             icon: const Icon(Icons.person_outline),
             tooltip: 'Mon profil',
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const ProfileScreen()),
-            ),
+            onPressed: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const ProfileScreen())),
           ),
         ],
       ),
@@ -82,13 +82,15 @@ class _BmiCard extends ConsumerWidget {
             Expanded(
               child: bmi == null
                   ? const Text(
-                      'IMC : renseigne ta taille (icône profil) et ajoute un poids.')
+                      'IMC : renseigne ta taille (icône profil) et ajoute un poids.',
+                    )
                   : Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('IMC ${bmi.value.toStringAsFixed(1)}',
-                            style:
-                                Theme.of(context).textTheme.headlineSmall),
+                        Text(
+                          'IMC ${bmi.value.toStringAsFixed(1)}',
+                          style: Theme.of(context).textTheme.headlineSmall,
+                        ),
                         Text(bmi.category),
                       ],
                     ),
@@ -117,23 +119,44 @@ class _SummaryCard extends ConsumerWidget {
         ? '--'
         : (m.value2 != null ? '${_n(m.value)}/${_n(m.value2!)}' : _n(m.value));
 
-    return Card(
-      color: scheme.primaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(children: [
-              Icon(icon, color: scheme.onPrimaryContainer),
-              const SizedBox(width: 8),
-              Text(type.label,
-                  style: Theme.of(context).textTheme.titleMedium),
-            ]),
-            Text(value, style: Theme.of(context).textTheme.headlineMedium),
-            Text(type.unit, style: Theme.of(context).textTheme.bodySmall),
-          ],
+    final alert = m == null
+        ? null
+        : AlertService.evaluate(type, m.value, value2: m.value2);
+    final alertColor = alert == null
+        ? null
+        : (alert.level == AlertLevel.critical
+              ? scheme.error
+              : Colors.orange.shade800);
+
+    return Tooltip(
+      message: alert?.message ?? '',
+      child: Card(
+        color: alert?.level == AlertLevel.critical
+            ? scheme.errorContainer
+            : scheme.primaryContainer,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  Icon(icon, color: scheme.onPrimaryContainer),
+                  const SizedBox(width: 8),
+                  Text(
+                    type.label,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const Spacer(),
+                  if (alert != null)
+                    Icon(Icons.warning_amber_rounded, color: alertColor),
+                ],
+              ),
+              Text(value, style: Theme.of(context).textTheme.headlineMedium),
+              Text(type.unit, style: Theme.of(context).textTheme.bodySmall),
+            ],
+          ),
         ),
       ),
     );
