@@ -16,12 +16,33 @@ class Measurements extends Table {
   TextColumn get note => text().nullable()();
 }
 
-@DriftDatabase(tables: [Measurements])
+/// Une seule ligne (id = 1) : le profil de l'utilisateur.
+class UserProfiles extends Table {
+  IntColumn get id => integer()();
+  IntColumn get age => integer().nullable()();
+  TextColumn get sex => text().nullable()(); // 'F' ou 'M'
+  RealColumn get heightCm => real().nullable()();
+  TextColumn get goal => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DriftDatabase(tables: [Measurements, UserProfiles])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            await m.createTable(userProfiles);
+          }
+        },
+      );
 }
 
 LazyDatabase _openConnection() {
